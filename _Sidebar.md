@@ -21,3 +21,31 @@
 - [[常见问题|常见问题]]
 - [[更新日志|更新日志]]
 
+## 插件手册
+- [[插件文档总览|插件文档]]
+
+### 基础与战斗
+- [[Core 插件|插件-Core]]
+- [[Actions 插件|插件-Actions]]
+- [[Sanity 插件|插件-Sanity]]
+- [[HUD 插件|插件-HUD]]
+
+### 成长与生产
+- [[Talents 插件|插件-Talents]]
+- [[Prestige 插件|插件-Prestige]]
+- [[Craft 插件|插件-Craft]]
+
+### 经济与流通
+- [[Economy 插件|插件-Economy]]
+- [[Redeem 插件|插件-Redeem]]
+- [[Storage 插件|插件-Storage]]
+- [[Trade 插件|插件-Trade]]
+- [[Market 插件|插件-Market]]
+- [[Shop 插件|插件-Shop]]
+- [[Lottery 插件|插件-Lottery]]
+
+### 内容与安全
+- [[Dungeon 插件|插件-Dungeon]]
+- [[Quest 插件|插件-Quest]]
+- [[Security 插件|插件-Security]]
+
