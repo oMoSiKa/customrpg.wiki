@@ -82,6 +82,8 @@ Shop 的商店定义全部位于 `plugins/CustomRPG-Shop/shops/`。一个 `.yml`
 
 说明：上表的“无钱包/无收购”是实际运行路径。配置校验只强制 `SYSTEM` 不得配置钱包和收购、`NPC` 必须配置 `wallet`；`MALL` 即使写了 `wallet` 或 `buyback-demands`，购买/出售路径也不会使用它们，建议不要配置。
 
+> **正式服踩坑记录**：`npc_blackmarket.yml` 曾把 `type` 写成 `SYSTEM`，同时又保留 `wallet` 与 `buyback-demands`，导致配置校验失败并触发 `disablePlugin(this)`。此时 `/version CustomRPG-Shop` 仍能显示元数据，但 Shop 命令与功能不可用。NPC 黑市必须使用 `type: NPC`；修正后 `/crpg admin shop reload` 应返回 3 个商店。
+
 ### `sanity-requirement`
 
 | 键 | 默认值 | 作用 | 取值/校验 |
