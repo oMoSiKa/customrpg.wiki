@@ -24,7 +24,7 @@
 
 ## 命令
 
-所有命令都挂在核心 `/crpg` 下，没有独立 Bukkit 命令。
+所有命令都挂在核心 `/crpg` 下；核心根命令别名 `/rpg` 同样可用（`/rpg prestige ...` 与 `/crpg prestige ...` 等价），Prestige 没有独立 Bukkit 命令或子命令别名。
 
 | 命令 | 作用 | 权限 |
 |---|---|---|
@@ -41,6 +41,8 @@
 
 - 命令没有额外子命令别名；`menu` 是唯一显式菜单动作，缺省无参数也进入菜单。
 - `grant`/`revoke` 的目标必须在线，ID 必须是 `prestige.yml` 中存在的定义 ID。
+- `/crpg prestige ...` 只允许玩家执行；`/crpg admin prestige reload|grant|revoke` 可以由控制台执行，`grant`/`revoke` 仍然要求目标玩家在线。
+- `/crpg admin prestige` 权限检查的是精确节点 `customrpg.admin.prestige`，不是只给 `customrpg.admin` 就自动继承。
 - `grant` 一个阶级成就时仍要求前一阶已解锁；`revoke` 一个阶级成就时会同时撤销更高阶，避免出现“高阶在、低阶缺失”的非法状态。
 
 ## 权限节点
@@ -48,22 +50,22 @@
 | 节点 | 默认值 | 说明 | 使用场景/备注 |
 |---|---:|---|---|
 | `customrpg.prestige` | `true` | 打开头衔、零散成就与十阶成就菜单 | 给普通玩家组；没有该节点时 `/crpg prestige` 全部子命令不可用。 |
-| `customrpg.admin.prestige` | `op` | 重载目录、授予或撤销定义 | 只给活动管理员；它不在 `customrpg.admin` 的默认 children 中，需要随总节点或单独授权。 |
+| `customrpg.admin.prestige` | `op` | 重载目录、授予或撤销定义 | 只给活动管理员；它不在 `customrpg.admin` 的默认 children 中，必须单独授予 `customrpg.admin.prestige`，只给总节点不会自动获得。 |
 
 `plugin.yml` 只有以上两个自定义节点，没有父节点 `children`；`customrpg.prestige` 与 `customrpg.admin.prestige` 是彼此独立的两条权限。
 
 ## 配置
 
-配置文件只有一个：`plugins/CustomRPG-Prestige/prestige.yml`。`schema-version` 必须为 `1`。
+配置文件只有一个：`plugins/CustomRPG-Prestige/prestige.yml`。`schema-version` 实际按数值 `1` 判断，`1` 和 `1.0` 都可接受；缺失或其它值拒绝整份配置。
 
 ### 文件结构
 
 | 顶层键 | 默认形态 | 作用 | 校验/说明 |
 |---|---|---|---|
-| `schema-version` | `1` | 配置结构版本 | 只接受 `1`；缺失或不匹配会拒绝整份配置。 |
-| `titles` | 3 项默认头衔 | 可解锁、可佩戴的头衔目录 | 列表；每项必须带 `id`、`requirements`，可带 `name`、`description`、`stats`；不能带 `rank`。 |
-| `ranks` | 10 项默认阶级 | 固定十阶成就目录 | 必须恰好 10 项，`rank` 完整覆盖 1..10；不能配置 `stats`。 |
-| `achievements` | 12 项默认零散成就 | 可佩戴的零散成就目录 | 列表；每项必须带 `id`、`requirements`，可带 `stats`；不能带 `rank`。 |
+| `schema-version` | `1` | 配置结构版本 | 数值必须等于 `1`；`1.0` 也通过，缺失或其它值拒绝整份配置。 |
+| `titles` | 3 项默认头衔 | 可解锁、可佩戴的头衔目录 | 列表；每项必须带 `id`、`name`、`requirements`，可带 `description`、`stats`；不能带 `rank`。 |
+| `ranks` | 10 项默认阶级 | 固定十阶成就目录 | 必须恰好 10 项，`rank` 完整覆盖 1..10；每项必须带 `id`、`name`、`requirements`；`stats` 只能为空映射，非空属性会被拒绝。 |
+| `achievements` | 12 项默认零散成就 | 可佩戴的零散成就目录 | 列表；每项必须带 `id`、`name`、`requirements`，可带 `description`、`stats`；不能带 `rank`。 |
 
 `titles`、`ranks`、`achievements` 内的 `id` 在三个列表中必须全局唯一，长度为 1..64，只允许小写英文字母、数字、下划线和连字符。
 
@@ -72,10 +74,10 @@
 | 键 | 适用列表 | 默认值 | 作用 | 取值/校验 |
 |---|---|---|---|---|
 | `id` | titles / ranks / achievements | 无，必填 | 定义 ID、持久化键、管理员命令参数 | 小写 `[a-z0-9_-]{1,64}`，全文件唯一。 |
-| `name` | 全部 | 无（界面可回退显示 id） | 显示名，可含颜色代码 | 非空文本。 |
+| `name` | 全部 | 无，必填 | 显示名，可含颜色代码 | 必须是非空文本；缺失或空白会使整份配置加载失败，不会回退显示 `id`。 |
 | `description` | 全部 | 空列表 | 菜单说明行 | 必须是文本列表，不能混入数字或对象。 |
 | `requirements` | 全部 | 无，必填 | 解锁条件列表 | 非空列表；所有条件按 AND 计算。 |
-| `stats` | titles / achievements | 空映射 | 属性乘区 | 键必须是核心 `StatType` 合法键；值可以是数字简写，或 `flat`/`percent`/`multiplier` 对象。 |
+| `stats` | titles / achievements；ranks 仅空映射 | 空映射 | 属性乘区 | 键必须是核心 `StatType` 合法键；值可以是数字简写，或 `flat`/`percent`/`multiplier` 对象。ranks 允许写 `stats: {}`，但非空属性会被拒绝。 |
 | `rank` | 仅 ranks | 无，必填 | 阶级序号 | 整数 1..10；十个条目必须各出现一次。 |
 
 ### 条件类型
@@ -83,12 +85,12 @@
 | `type` | `amount` 规则 | `target` 规则 | 数据来源 |
 |---|---|---|---|
 | `LEVEL` | 大于 0 的整数 | 不允许 | 核心等级服务的角色等级。 |
-| `KILLS` | 大于 0 的整数 | 可选，实体类型；自动转小写 | 核心真实伤害/死亡事件，只统计非玩家击杀；同一目标击杀去重。 |
-| `DAMAGE` | 大于 0 的有限小数 | 可选，实体类型；自动转小写 | 核心真实伤害、非预览伤害；同时累计总伤害与目标专属伤害。 |
+| `KILLS` | 大于 0 的整数 | 可选，非空文本；自动转小写 | 核心真实伤害/死亡事件，只统计非玩家击杀；同一目标击杀去重。配置层不校验它是否为 Bukkit `EntityType`，拼错只会无法命中对应进度。 |
+| `DAMAGE` | 大于 0 的有限小数 | 可选，非空文本；自动转小写 | 核心真实伤害、非预览伤害；同时累计总伤害与目标专属伤害。配置层不校验实体类型，未知目标不会匹配。 |
 | `QUEST` | 必须为 `1` | 必填，任务 ID | 通过软依赖 Quest 的完成状态判断；只支持“完成一次”。 |
 | `MANUAL` | 大于 0 的整数 | 不允许 | 只由管理员 `grant` 或活动授予，不会自动完成。 |
 
-配置中任一条件出现未知字段、非法类型或不符合上述取值规则，都会使整份 `prestige.yml` 被拒绝。
+配置中任一条件出现未知字段、非法 `type`、非法 `amount` 或不符合 `target` 规则，都会使整份 `prestige.yml` 被拒绝；`KILLS`/`DAMAGE` 的 `target` 只要求为非空文本，不会校验是否真实存在于服务端实体类型表。
 
 ### 属性乘区
 
@@ -156,7 +158,7 @@ stats:
 
 | 路径 | 内容 | 写入方式 |
 |---|---|---|
-| `plugins/CustomRPG-Prestige/players/<uuid>.properties` | 解锁集合、头衔槽 0..2、成就槽 0..8、杀敌/伤害计数器 | 单线程 IO；临时文件写完后原子替换，避免半份存档。 |
+| `plugins/CustomRPG-Prestige/players/<uuid>.properties` | 解锁集合、头衔槽 0..2、成就槽 0..8、杀敌/伤害计数器 | 单线程 IO；临时文件写完后优先原子替换。若文件系统不支持 `ATOMIC_MOVE`，会退化为普通 `REPLACE_EXISTING`，此时仍有极小的崩溃窗口。 |
 
 属性行结构：
 
@@ -176,8 +178,8 @@ counters.0.value=...
 
 - 解锁状态与佩戴状态分离：解锁只表示有资格佩戴，佩戴槽才决定是否生效。
 - 十阶解锁状态不写入独立表，和其他定义共用 `unlocked.*` 集合。
-- 坏存档会中止整批加载并锁定该玩家服务，不覆盖原文件；修复前应备份 `players/<uuid>.properties`。
-- 自动检查约每 5 秒执行一次（100 tick），并在登录、菜单操作与管理员授予后触发。
+- 任一玩家存档解析失败都会中止整批加载，服务保持 `ready=false`，所有玩家的头衔/成就功能都会不可用，而不只是坏档玩家；插件不会覆盖原文件，修复前应整体备份 `players/`。
+- 维护任务每 100 tick（约 5 秒）对所有在线玩家执行一次全量 `scan`。玩家登录只做 `refresh`（重算显示/属性），菜单点击只尝试解锁所点击的单个条目，管理员 `grant`/`revoke` 只更新目标，并不会额外触发全量扫描。
 
 ## 与其他插件/API 的交互
 
@@ -190,7 +192,7 @@ counters.0.value=...
 ## 运维与排错
 
 - 重载入口：`/crpg admin prestige reload`。它会先完整解析和校验新文件，成功后才替换在线目录；失败会保留旧目录。
-- 日志关键字：`头衔成就存档保存失败`、`头衔成就存档尚未就绪`、`重载失败，保留原配置`、`未更新，请检查定义ID、存档状态与前阶条件`。
+- 日志关键字：`头衔成就存档保存失败`、`头衔成就存档加载失败，保持锁定且不覆盖旧数据`、`头衔成就插件启动失败`、`等待 Core 等级与属性服务完成初始化`。`头衔成就存档尚未就绪`、`重载失败，保留原配置`、`未更新，请检查定义ID...` 是发给命令执行者的聊天文案，不会写入控制台日志。
 - 玩家看不到菜单：确认玩家有 `customrpg.prestige`，并等待存档加载完成；刚进服时出现“存档尚未就绪”属于正常时序。
 - 条件达到但不解锁：检查条件是否全为 AND、`KILLS/DAMAGE` 是否来自真实伤害、目标名是否正确、Quest 是否安装并完成对应任务。
 - 属性不生效：只解锁不等于佩戴；检查主/副头衔槽与九个成就槽是否实际放入。

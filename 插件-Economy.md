@@ -23,7 +23,7 @@
 
 ## 命令
 
-所有命令挂在核心 `/crpg` 下。
+所有命令挂在核心 `/crpg` 下；核心根命令别名 `/rpg` 同样可用，以下 `/crpg ...` 也可写成 `/rpg ...`。
 
 | 命令 | 作用 | 权限 |
 |---|---|---|
@@ -38,7 +38,7 @@
 | `/crpg admin eco give <玩家> <gold\|points> <数额>` | 管理员增加余额 | `customrpg.admin.eco` |
 | `/crpg admin eco take <玩家> <gold\|points> <数额>` | 管理员扣除余额；不允许扣成负数 | `customrpg.admin.eco` |
 | `/crpg admin eco set <玩家> <gold\|points> <数额>` | 原子设置为指定余额 | `customrpg.admin.eco` |
-| `/crpg admin eco show\|check\|query\|info\|查 <玩家> <gold\|points>` | 只读查询目标余额，并写审计 | `customrpg.admin.eco` |
+| `/crpg admin eco show\|check\|query\|info\|查 <玩家> <gold\|points>` | 只读查询目标余额；审计服务可用时写一条 `admin.eco` 查询记录 | `customrpg.admin.eco` |
 
 隐藏兼容命令仍然可执行，但不出现在 help/Tab 一级补全中：
 
@@ -46,15 +46,17 @@
 |---|---|---|
 | `/crpg pay <玩家> <gold\|points> <金额>` | 旧版转账入口 | 命令权限为 `customrpg.pay.gold`；选点券时仍额外要求双方 `customrpg.trade.points`。 |
 | `/crpg ledger [页码]` | 旧版流水入口，混合展示全部币种 | `customrpg.use` |
-| `/crpg top [gold\|points] [页码]` | 旧版排行入口；不写币种默认金币 | `customrpg.use` |
+| `/crpg top [gold\|points] [页码]` | 旧版排行入口；不写任何参数时默认金币，一旦给第一个参数就必须是币种，不能只给页码 | `customrpg.use` |
 
 金额与参数规则：
 
-- 所有玩家命令只允许玩家执行；管理员 `admin eco` 可以由控制台执行，操作者记为 `CONSOLE`。
+- `balance`、`ledger`、`pay` 等个人命令只允许玩家执行；`money top`、`token top` 和旧版 `top` 没有发送者类型检查，控制台也可以执行。管理员 `admin eco` 可以由控制台执行，操作者记为 `CONSOLE`。
 - 金额必须大于 0、最多两位小数、最大 `2147483647`；内部以 `0.01` 为最小单位的整数记账。
 - 不允许自己转给自己。
 - `pay.enabled: false` 只关闭玩家转账；管理员 `admin eco` 不受影响。
 - 管理员 `give/take/set` 也必须输入大于 0 的数额；`set` 的“设为 0”会被统一金额校验拒绝，需要先停服评估或通过受控数据库操作处理。
+- 货币参数除 `gold` / `points` 外，还接受 `金币`、`点券`、`point`；管理员 `admin eco` 还接受 `add`（等同 `give`）和 `remove`（等同 `take`）。
+- `/crpg top 2` 会把 `2` 当作币种并报错；旧版排行应写 `/crpg top gold 2` 或 `/crpg top points 2`。
 
 ## 权限节点
 
@@ -64,7 +66,7 @@
 |---|---:|---|---|---|
 | `customrpg.use` | `true` | Core | 使用个人经济查询与流水/排行 | 普通玩家组；也是点券转账的命令层入口权限。 |
 | `customrpg.pay.gold` | `true` | Core | 金币转账 | 玩家 `/crpg money pay`；隐藏旧命令 `/crpg pay` 也检查它。 |
-| `customrpg.trade.points` | `false` | Core | 点券流转 | 点券转账时付款方与收款方都必须持有；节点名可由 `pay.points-permission` 改写。 |
+| `customrpg.trade.points` | `false` | Core | 点券流转 | 在线双方通过权限服务检查；离线收款方只按 `isOp()` 或权限默认值判断，真实 LuckPerms 自定义授权不会被读取。节点名可由 `pay.points-permission` 改写。 |
 | `customrpg.admin.eco` | `op` | Core | 经济调整与余额查询 | 管理员改账入口；也是所有 `admin eco` 查询的权限。 |
 | `customrpg.admin` | `op` | Core 父节点 | 管理员总节点 | 默认 `children` 中 `customrpg.admin.eco: true`，给总节点也会继承经济管理权限。 |
 
@@ -76,8 +78,8 @@
 |---|---:|---|---|
 | `pay.enabled` | `true` | 是否允许玩家使用转账命令 | 布尔值；非布尔值回落 `true` 并 WARN。 |
 | `pay.points-permission` | `customrpg.trade.points` | 点券流转权限节点 | 非空文本；空白时回落默认节点。 |
-| `ledger.page-size` | `10` | 流水每页条数 | 整数 1..50；越界或非数字回落 `10`。 |
-| `rank.page-size` | `10` | 排行每页条数 | 整数 1..50；越界或非数字回落 `10`。 |
+| `ledger.page-size` | `10` | 流水每页条数 | 数值 1..50；解析器用 `Number.intValue()`，`10.5` 会截成 `10` 后通过，没有小数校验。越界或非数字回落 `10`。 |
+| `rank.page-size` | `10` | 排行每页条数 | 数值 1..50；同样会截断小数（例如 `20.9` → `20`），越界或非数字回落 `10`。 |
 | `vault.enabled` | `true` | 是否注册为 Vault 经济提供者 | 布尔值；只在 Vault 已安装且启用时生效。 |
 | `vault.currency-name-singular` | `金币` | 报给 Vault 的单数货币名 | 非空文本。 |
 | `vault.currency-name-plural` | `金币` | 报给 Vault 的复数货币名 | 非空文本。 |

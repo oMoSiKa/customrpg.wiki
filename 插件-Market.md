@@ -27,7 +27,7 @@
 
 ## 命令
 
-所有 `/crpg market …` 子命令只能由玩家执行；`/crpg admin market …` 允许玩家和控制台执行。
+核心根命令别名 `/rpg` 同样可用；所有 `/crpg market …` 子命令只能由玩家执行，`/crpg admin market …` 允许玩家和控制台执行。
 
 | 命令 | 作用 | 权限 |
 |---|---|---|
@@ -39,13 +39,18 @@
 | `/crpg market twohanded [类别]` | 只浏览双手占用装备 | `customrpg.market` |
 | `/crpg market search <关键词>` | 按显示名、分类或挂单编号搜索，多词按 AND 匹配 | `customrpg.market` |
 | `/crpg market mine` | 查看自己的在售挂单并可取消 | `customrpg.market` |
-| `/crpg market sell [总价] [天数] [gold\|points]` | 一口价上架；无参数打开表单。`list` 为隐藏兼容别名 | `customrpg.market` + `customrpg.market.sell` |
-| `/crpg market auction [起拍价] [天数] [一口价]` | 金币拍卖上架；无参数打开表单，省略一口价表示不设 | `customrpg.market` + `customrpg.market.sell` |
-| `/crpg market order [单价] [数量] [天数] [gold\|points]` | 主手样品发布收购单；无参数打开表单。`wanted` 为隐藏兼容别名 | `customrpg.market` + `customrpg.market.sell` |
+| `/crpg market sell` | 无参数打开一口价表单；`list` 为隐藏兼容别名 | `customrpg.market` + `customrpg.market.sell` |
+| `/crpg market sell <总价> <天数> [gold\|points]` | 手持主手物品一口价上架；带参数时必须同时给出总价和天数 | `customrpg.market` + `customrpg.market.sell` |
+| `/crpg market auction` | 无参数打开拍卖表单 | `customrpg.market` + `customrpg.market.sell` |
+| `/crpg market auction <起拍价> <天数> [一口价]` | 金币拍卖上架；省略一口价表示不设 | `customrpg.market` + `customrpg.market.sell` |
+| `/crpg market order` | 无参数打开收购单表单；`wanted` 为隐藏兼容别名 | `customrpg.market` + `customrpg.market.sell` |
+| `/crpg market order <单价> <数量> <天数> [gold\|points]` | 用主手样品发布收购单；带参数时必须同时给出单价、数量和天数 | `customrpg.market` + `customrpg.market.sell` |
 | `/crpg market order vanilla <物品编号> <单价> <数量> <天数> [gold\|points]` | 无需手持样品，显式求购原版物品 | `customrpg.market` + `customrpg.market.sell` |
 | `/crpg market order rpg <模板编号> <单价> <数量> <天数> [gold\|points]` | 无需手持样品，显式求购 RPG 模板 | `customrpg.market` + `customrpg.market.sell` |
-| `/crpg market supply <编号> <数量>` | 向收购单供货；只给编号时打开供货表单 | `customrpg.market` |
-| `/crpg market bid <编号> <金额>` | 对拍卖出价；只给编号时打开出价表单 | `customrpg.market` |
+| `/crpg market supply <编号>` | 打开指定收购单的供货表单 | `customrpg.market` |
+| `/crpg market supply <编号> <数量>` | 从背包（主手优先）向收购单供货 | `customrpg.market` |
+| `/crpg market bid <编号>` | 打开指定拍卖的出价表单 | `customrpg.market` |
+| `/crpg market bid <编号> <金额>` | 对拍卖出价并立即托管金额 | `customrpg.market` |
 | `/crpg market bids` | 查看自己仍在托管中的出价；`mybids` 为别名 | `customrpg.market` |
 | `/crpg market cancel <编号>` | 取消自己的在售挂单 | `customrpg.market` |
 | `/crpg market info` | 输出挂单统计、待收尾数、资金策略与税源诊断 | `customrpg.admin.market` |
@@ -62,13 +67,15 @@
 |---|---:|---|---|---|
 | `customrpg.market` | `true` | Core `plugin.yml` | 交易行基础入口 | 浏览、搜索、我的挂单、取消、出价、我的出价、供货都先经过此命令权限。 |
 | `customrpg.market.sell` | `true` | Market `plugin.yml` | 上架一口价、拍卖和收购单 | 只控制“发布”；不含点券币种的额外权限。 |
-| `customrpg.market.currency.points` | `false` | Market `plugin.yml` | 使用点券挂单/点券交易 | 点券一口价、点券收购、购买点券挂单、点券出价或向点券收购单供货时检查。节点可被 `market.points-permission` 改名。 |
+| `customrpg.market.currency.points` | `false` | Market `plugin.yml` | 使用点券挂单/点券交易 | 点券一口价、点券收购单、购买点券挂单、向点券收购单供货时检查；当前拍卖固定金币，不存在点券拍卖或点券出价。节点可被 `market.points-permission` 改名。 |
 | `customrpg.admin.market` | `op` | Market `plugin.yml` | 管理员诊断 | **只控制 `/crpg market info`**，不控制 `/crpg admin market …`。该命令还要求执行者是玩家。 |
 | `customrpg.admin` | `op` | Core `plugin.yml` | Core 管理员总节点 | **实际控制全部 `/crpg admin market pending\|settle\|void\|cancel`**，并允许控制台执行。 |
 
 权限差异必须注意：`customrpg.admin.market` 不是 `customrpg.admin` 的默认 children；反过来，只给 `customrpg.admin` 也不能使用 `/crpg market info`。需要两类入口时，分别授予两个节点。
 
-点券权限是“使用点券交易”的通用门禁，不继承自 `customrpg.market`。失去该节点后，已激活的点券挂单会在卖家在线并被定时扫描时自动下架；拍卖仍先退最高出价，再退回物品。
+Core `plugin.yml` 另有 `customrpg.trade.points`（默认 `false`），它的 description 写到“交易行”，但 Market 源码的点券判定只读取 `market.points-permission`（默认 `customrpg.market.currency.points`）。只授予 `customrpg.trade.points` 不会解锁 Market 的点券挂单；反过来只授予 Market 节点也不会解锁转账与面对面交易的点券功能。两组权限必须分别配置。
+
+点券权限是“使用点券交易”的通用门禁，不继承自 `customrpg.market`。失去该节点后，已激活的点券一口价/点券收购单会在卖家在线并被定时扫描时自动下架并退回；当前拍卖固定金币，不涉及点券挂单。
 
 ## 配置
 
@@ -77,8 +84,8 @@
 | 键 | 默认值 | 作用 | 取值范围/校验 |
 |---|---:|---|---|
 | `market.max-listings-per-player` | `20` | 每名玩家在售挂单上限 | 正整数；业务硬上限仍为 20，配置只能调低，不能突破。 |
-| `market.min-price` | `1` | 挂单最低单价（元） | 必须大于 0；换算成 0.01 单位后不得超过单笔上限。 |
-| `market.max-price` | `2147483647` | 挂单最高单价（元） | 必须大于 0，且应大于等于 `min-price`；超过 `2147483647` 的金额无法表示。 |
+| `market.min-price` | `1` | 挂单最低单价（元） | 必须大于 0 且最多两位小数；换算成 0.01 单位后不得超过单笔上限。 |
+| `market.max-price` | `2147483647` | 挂单最高单价（元） | 必须大于 0 且最多两位小数，并应大于等于 `min-price`；超过 `2147483647` 的金额无法表示。 |
 | `market.min-days` | `1` | 普通挂单/收购单最短天数 | 正整数，默认设计区间 1..7；实际以配置的 min/max 共同校验。 |
 | `market.max-days` | `7` | 普通挂单/收购单最长天数 | 正整数且不小于 `min-days`；生产环境应保持 1..7。 |
 | `market.scan-interval-seconds` | `60` | 到期、点券权限和收尾扫描间隔 | 正整数秒；重载后会重新安排任务周期。 |
@@ -89,7 +96,7 @@
 | `auction.max-days` | `7` | 拍卖最长天数 | 正整数且不小于 `auction.min-days`；生产环境应保持 1..7。 |
 | `auction.fee-percent-per-day` | `0.005` | 拍卖每天服务费率（0.5%/天） | 非负小数；0 表示免服务费。 |
 | `auction.min-increment-percent` | `0.05` | 最低加价按起拍价计算的比例（5%） | 非负小数；结果向上取整到 0.01。 |
-| `auction.min-increment-absolute` | `1.0` | 最低加价的绝对下限（金币） | 必须大于 0；默认 1.00 金币。 |
+| `auction.min-increment-absolute` | `1.0` | 最低加价的绝对下限（金币） | 必须大于 0 且最多两位小数；默认 1.00 金币。 |
 | `auction.extend-window-seconds` | `300` | 触发延时的最后窗口（秒） | 非负整数；0 表示关闭延时触发。 |
 | `auction.extend-seconds` | `300` | 每次触发后从原到期时间延长的秒数 | 非负整数；默认每次增加 5 分钟。 |
 
@@ -137,12 +144,19 @@ auction:
 - 在最后 `extend-window-seconds` 内出价，会把到期时间从原到期时间向后延长 `extend-seconds`；可被多次触发。
 - 有出价结拍时物品交给赢家，卖家获得扣税净额；无出价则流拍退物。物品放不下或赢家不在线时进入待领取箱。
 
+### 点券挂单 `POINTS`
+
+- 一口价和收购单支持金币/点券两种结算；拍卖命令没有币种参数，只能按金币计价，因此不存在点券拍卖或点券出价。
+- 点券挂单的发布者与对手方都要持有当前 `market.points-permission`：发布点券一口价/收购单、购买点券一口价、向点券收购单供货时都会检查。
+- 点券挂单的押金、货款与退款全部走 `EconomyService` 的 `POINTS` 余额；税额仍由 `TaxService` 的 `MARKET` 场景按挂单币种金额计算，Market 不另设点券税率。
+- 卖家/求购者失去节点后，后台扫描会下架在售点券挂单；收购单按剩余量退押金，一口价退回托管物。当前拍卖固定金币，不会出现点券拍卖。
+
 ### 收购单与供货 `BUY_ORDER`
 
 - 发布者用手持物作样品，或显式指定原版物品/RPG 模板；样品只用于生成目标预览和匹配，不会被扣走。
-- 发布时冻结 `单价 × 申报量` 的全款，单条申报量最多 2304 件；冻结额超过单笔金额上限时拒绝发布。
+- 发布时按申报量冻结 `单价 × 申报量` 的全款（之后托管额随剩余量递减），单条申报量最多 2304 件；冻结额超过单笔金额上限时拒绝发布。
 - 匹配按“材质 + RPG 模板 + 装备阶”，不是按完整物品二进制全等；绑定、失效、非本人所有物品不能供货。
-- 供货方可从整个背包寻找匹配物，主手优先，可跨格合并，但单次供货量受一组最大堆叠量约束；不能给自己供货，也不能超过剩余量。
+- 供货方可从整个背包寻找匹配物，主手优先，可跨格合并，但单次供货量受一组最大堆叠量约束（带唯一 UID 的物品单次最多 1 件）；不能给自己供货，也不能超过剩余量。
 - 供货人收到的是扣除 MARKET 交易税后的净额；求购者收到实际货物。收满后状态转为 `FILLED`。
 - 取消或到期时只按“剩余量 × 单价”退押金；已经完成的供货不会再退。
 - 付款失败时先退还原物并还原剩余量；成功路径通过 `supply-journal` 保证重启后不会重复付款或重复发货。
