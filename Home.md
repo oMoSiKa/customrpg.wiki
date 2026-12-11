@@ -31,23 +31,23 @@ CustomRPG 不是一组各自记账的插件拼盘，而是一套有统一底座�
 
 | 模块 | 一句话职责 |
 |---|---|
-| [Core](模块总览#core) | 权威底座：属性、等级、生命、战斗、物品、结算、菜单、审计 |
-| [Actions](模块总览#actions) | 武器动作、连招、前摇后摇、命中几何与多目标 |
-| [Sanity](模块总览#sanity) | 理智、1d20 检定、崩溃状态与美德预设 |
-| [HUD](模块总览#hud) | 完整/精简角色面板、资源阈值、状态与钱包显示 |
-| [Craft](模块总览#craft) | 制作、升阶、镶嵌、打孔、5 合 1、分解、火候站台与委托 |
-| [Talents](模块总览#talents) | 五类武器树状天赋、共享点数、路线互斥与全局洗点 |
-| [Prestige](模块总览#prestige) | 头衔、零散成就、十阶成就与角色阶级 |
-| [Economy](模块总览#economy) | 金币/点券、转账、流水、排行与 Vault 桥接 |
-| [Redeem](模块总览#redeem) | 兑换码、批次、核销与重复使用防护 |
-| [Storage](模块总览#storage) | 36 格主仓、9 个背包槽、垃圾箱与待领取箱 |
-| [Trade](模块总览#trade) | 面对面交易、快捷请求、免打扰、税费与收据 |
-| [Market](模块总览#market) | 交易行、一口价、拍卖、收购单与资金托管 |
-| [Shop](模块总览#shop) | 商店总览、分档购买、点券商城与 NPC 商店 |
-| [Lottery](模块总览#lottery) | 多奖池、权重、保底、每日限额与概率公开 |
-| [Dungeon](模块总览#dungeon) | 副本定义、组队、计时、战报与区域联动 |
-| [Quest](模块总览#quest) | 主线/支线/每日、NPC 对话、前置流程与 L 键成就页 |
-| [Security](模块总览#security) | 启动期第三方插件审查与运行期背包快照 |
+| [Core](/oMoSiKa/customrpg/wiki/模块总览#core) | 权威底座：属性、等级、生命、战斗、物品、结算、菜单、审计 |
+| [Actions](/oMoSiKa/customrpg/wiki/模块总览#actions) | 武器动作、连招、前摇后摇、命中几何与多目标 |
+| [Sanity](/oMoSiKa/customrpg/wiki/模块总览#sanity) | 理智、1d20 检定、崩溃状态与美德预设 |
+| [HUD](/oMoSiKa/customrpg/wiki/模块总览#hud) | 完整/精简角色面板、资源阈值、状态与钱包显示 |
+| [Craft](/oMoSiKa/customrpg/wiki/模块总览#craft) | 制作、升阶、镶嵌、打孔、5 合 1、分解、火候站台与委托 |
+| [Talents](/oMoSiKa/customrpg/wiki/模块总览#talents) | 五类武器树状天赋、共享点数、路线互斥与全局洗点 |
+| [Prestige](/oMoSiKa/customrpg/wiki/模块总览#prestige) | 头衔、零散成就、十阶成就与角色阶级 |
+| [Economy](/oMoSiKa/customrpg/wiki/模块总览#economy) | 金币/点券、转账、流水、排行与 Vault 桥接 |
+| [Redeem](/oMoSiKa/customrpg/wiki/模块总览#redeem) | 兑换码、批次、核销与重复使用防护 |
+| [Storage](/oMoSiKa/customrpg/wiki/模块总览#storage) | 36 格主仓、9 个背包槽、垃圾箱与待领取箱 |
+| [Trade](/oMoSiKa/customrpg/wiki/模块总览#trade) | 面对面交易、快捷请求、免打扰、税费与收据 |
+| [Market](/oMoSiKa/customrpg/wiki/模块总览#market) | 交易行、一口价、拍卖、收购单与资金托管 |
+| [Shop](/oMoSiKa/customrpg/wiki/模块总览#shop) | 商店总览、分档购买、点券商城与 NPC 商店 |
+| [Lottery](/oMoSiKa/customrpg/wiki/模块总览#lottery) | 多奖池、权重、保底、每日限额与概率公开 |
+| [Dungeon](/oMoSiKa/customrpg/wiki/模块总览#dungeon) | 副本定义、组队、计时、战报与区域联动 |
+| [Quest](/oMoSiKa/customrpg/wiki/模块总览#quest) | 主线/支线/每日、NPC 对话、前置流程与 L 键成就页 |
+| [Security](/oMoSiKa/customrpg/wiki/模块总览#security) | 启动期第三方插件审查与运行期背包快照 |
 
 ## 当前状态
 
